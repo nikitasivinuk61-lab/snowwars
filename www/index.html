@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Snow Wars</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #87CEEB;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            background: #e0f7fa;
+        }
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div id="ui">Счет: <span id="score">0</span></div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let score = 0;
+        let player = { x: canvas.width / 2, y: canvas.height - 100, radius: 30, color: '#ff5252' };
+        let snowball = null;
+        let target = { x: Math.random() * (canvas.width - 60) + 30, y: 50, radius: 25, speed: 2 };
+
+        // Управление касанием экрана
+        window.addEventListener('touchmove', (e) => {
+            player.x = e.touches[0].clientX;
+        });
+
+        window.addEventListener('click', (e) => {
+            if (!snowball) {
+                snowball = { x: player.x, y: player.y, radius: 8, speed: 10 };
+            }
+        });
+
+        function update() {
+            // Движение цели
+            target.x += target.speed;
+            if (target.x < 30 || target.x > canvas.width - 30) {
+                target.speed = -target.speed;
+            }
+
+            // Движение снежка
+            if (snowball) {
+                snowball.y -= snowball.speed;
+                // Проверка попадания
+                let dist = Math.hypot(snowball.x - target.x, snowball.y - target.y);
+                if (dist < snowball.radius + target.radius) {
+                    score++;
+                    document.getElementById('score').innerText = score;
+                    snowball = null;
+                    target.y = Math.random() * 150 + 50;
+                    target.speed *= 1.1; // Ускоряем цель
+                } else if (snowball.y < 0) {
+                    snowball = null;
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Рисуем цель (врага)
+            ctx.beginPath();
+            ctx.arc(target.x, target.y, target.radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#4caf50';
+            ctx.fill();
+            ctx.closePath();
+
+            // Рисуем игрока
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fillStyle = player.color;
+            ctx.fill();
+            ctx.closePath();
+
+            // Рисуем снежок
+            if (snowball) {
+                ctx.beginPath();
+                ctx.arc(snowball.x, snowball.y, snowball.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.closePath();
+            }
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        loop();
+    </script>
+</body>
+</html>
